@@ -6,12 +6,11 @@ This is a Rust rewrite of [vpeak](https://github.com/shinshin86/vpeak), with enh
 
 ## Features
 
-- **Cross-platform support**: Works on Linux, Windows, and macOS
-- **VOICEPEAK integration**: Use VOICEPEAK for high-quality Japanese TTS (when installed)
+- **Cross-platform support**: Works on Linux (Ubuntu/Kubuntu) and Windows
+- **VOICEPEAK integration**: Use VOICEPEAK for high-quality Japanese TTS (when installed on Windows)
 - **Platform TTS fallback**: Automatically falls back to native TTS:
-  - Linux: espeak-ng or espeak
+  - Linux (Ubuntu/Kubuntu): espeak-ng or espeak
   - Windows: System.Speech (via PowerShell)
-  - macOS: say command
 - **Audio playback**: Built-in audio playback using rodio
 - **Flexible options**: Control narrator voice, emotion, speed, and pitch
 - **Directory processing**: Convert multiple text files to speech at once
@@ -21,20 +20,17 @@ This is a Rust rewrite of [vpeak](https://github.com/shinshin86/vpeak), with enh
 
 ### Prerequisites
 
-#### Linux
+#### Linux (Ubuntu/Kubuntu)
 ```bash
 # Install ALSA development libraries (required for audio)
 sudo apt-get install libasound2-dev pkg-config
 
-# Install espeak-ng for platform TTS support (optional if you have VOICEPEAK)
+# Install espeak-ng for platform TTS support (required if you don't have VOICEPEAK)
 sudo apt-get install espeak-ng
 ```
 
 #### Windows
 No additional prerequisites needed. PowerShell TTS is built into Windows.
-
-#### macOS
-No additional prerequisites needed. The `say` command is built into macOS.
 
 ### Building from source
 
@@ -120,7 +116,6 @@ voicespeak --platform-tts --silent -d ./text-files -o ./audio-files
 
 If you have [VOICEPEAK](https://www.ah-soft.com/voice/6nare/) installed, voicespeak will automatically detect and use it. The default installation paths are:
 
-- **macOS**: `/Applications/voicepeak.app/Contents/MacOS/voicepeak`
 - **Windows**: `C:\Program Files\VOICEPEAK\voicepeak.exe`
 
 If VOICEPEAK is not found, the tool will automatically fall back to platform TTS.
@@ -143,7 +138,7 @@ If VOICEPEAK is not found, the tool will automatically fall back to platform TTS
 
 ## Platform TTS Details
 
-### Linux (espeak-ng/espeak)
+### Linux - Ubuntu/Kubuntu (espeak-ng/espeak)
 The tool uses espeak-ng or espeak for TTS. Install with:
 ```bash
 sudo apt-get install espeak-ng
@@ -151,9 +146,6 @@ sudo apt-get install espeak-ng
 
 ### Windows (System.Speech)
 Uses PowerShell with System.Speech.Synthesis for TTS. No installation required.
-
-### macOS (say)
-Uses the built-in `say` command. No installation required.
 
 ## Development
 
