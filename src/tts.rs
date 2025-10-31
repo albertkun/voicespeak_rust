@@ -217,7 +217,8 @@ impl PlatformTts {
         }
 
         // Convert AIFF to WAV using afconvert
-        let aiff_path = output_path.replace(".wav", ".aiff");
+        let output_pathbuf = std::path::Path::new(output_path);
+        let aiff_path = output_pathbuf.with_extension("aiff");
         std::fs::rename(output_path, &aiff_path)?;
 
         let output = Command::new("afconvert")

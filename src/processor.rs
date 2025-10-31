@@ -89,7 +89,15 @@ pub fn process_directory(
         let path = entry.path();
 
         if path.is_file() && path.extension().and_then(|s| s.to_str()) == Some("txt") {
-            let file_name = path.file_stem().unwrap().to_str().unwrap();
+            let file_name = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .ok_or_else(|| {
+                    crate::error::Error::InvalidParameter(format!(
+                        "Invalid filename: {}",
+                        path.display()
+                    ))
+                })?;
             let text = fs::read_to_string(&path)?;
 
             // Determine output path

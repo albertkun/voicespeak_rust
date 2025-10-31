@@ -41,7 +41,7 @@ fn main() {
 
     match result {
         Ok(_) => {
-            println!("Commands executed successfully");
+            println!("TTS generation completed successfully");
         }
         Err(e) => {
             eprintln!("Error: {}", e);
