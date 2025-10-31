@@ -143,6 +143,12 @@ impl VoicepeakTts {
 /// Platform TTS fallback
 pub struct PlatformTts;
 
+impl Default for PlatformTts {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl PlatformTts {
     pub fn new() -> Self {
         Self

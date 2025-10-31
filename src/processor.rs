@@ -4,35 +4,41 @@ use crate::tts::{PlatformTts, TtsOptions, VoicepeakTts};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// Process a single text input
-pub fn process_text(
-    text: &str,
-    narrator: Option<String>,
-    emotion: Option<String>,
-    output: Option<String>,
-    speed: Option<i32>,
-    pitch: Option<i32>,
-    silent: bool,
-    use_platform_tts: bool,
-) -> Result<()> {
-    let has_output = output.is_some();
-    let output_path = output.unwrap_or_else(|| "output.wav".to_string());
+/// Options for processing TTS
+#[derive(Clone)]
+pub struct ProcessOptions {
+    pub narrator: Option<String>,
+    pub emotion: Option<String>,
+    pub output: Option<String>,
+    pub speed: Option<i32>,
+    pub pitch: Option<i32>,
+    pub silent: bool,
+    pub use_platform_tts: bool,
+}
 
-    let opts = TtsOptions {
-        narrator,
-        emotion,
+/// Process a single text input
+pub fn process_text(text: &str, opts: &ProcessOptions) -> Result<()> {
+    let has_output = opts.output.is_some();
+    let output_path = opts
+        .output
+        .clone()
+        .unwrap_or_else(|| "output.wav".to_string());
+
+    let tts_opts = TtsOptions {
+        narrator: opts.narrator.clone(),
+        emotion: opts.emotion.clone(),
         output: output_path.clone(),
-        speed,
-        pitch,
+        speed: opts.speed,
+        pitch: opts.pitch,
     };
 
     // Try VOICEPEAK first, fall back to platform TTS
-    let tts_result = if use_platform_tts {
+    let tts_result = if opts.use_platform_tts {
         let platform_tts = PlatformTts::new();
         platform_tts.generate_speech(text, &output_path)
     } else {
         match VoicepeakTts::new() {
-            Ok(voicepeak) => voicepeak.generate_speech(text, &opts),
+            Ok(voicepeak) => voicepeak.generate_speech(text, &tts_opts),
             Err(_) => {
                 eprintln!("VOICEPEAK not found, falling back to platform TTS");
                 let platform_tts = PlatformTts::new();
@@ -44,7 +50,7 @@ pub fn process_text(
     tts_result?;
 
     // Play audio if not in silent mode
-    if !silent {
+    if !opts.silent {
         let player = AudioPlayer::new();
         player.play(&output_path)?;
 
@@ -58,16 +64,7 @@ pub fn process_text(
 }
 
 /// Process all text files in a directory
-pub fn process_directory(
-    dir_path: &str,
-    narrator: Option<String>,
-    emotion: Option<String>,
-    output_dir: Option<String>,
-    speed: Option<i32>,
-    pitch: Option<i32>,
-    silent: bool,
-    use_platform_tts: bool,
-) -> Result<()> {
+pub fn process_directory(dir_path: &str, opts: &ProcessOptions) -> Result<()> {
     let dir = Path::new(dir_path);
     if !dir.is_dir() {
         return Err(crate::error::Error::InvalidParameter(format!(
@@ -77,7 +74,7 @@ pub fn process_directory(
     }
 
     // Create output directory if specified
-    if let Some(ref out_dir) = output_dir {
+    if let Some(ref out_dir) = opts.output {
         fs::create_dir_all(out_dir)?;
     }
 
@@ -101,7 +98,7 @@ pub fn process_directory(
             let text = fs::read_to_string(&path)?;
 
             // Determine output path
-            let output_path = if let Some(ref out_dir) = output_dir {
+            let output_path = if let Some(ref out_dir) = opts.output {
                 PathBuf::from(out_dir).join(format!("{}.wav", file_name))
             } else {
                 path.with_extension("wav")
@@ -109,21 +106,21 @@ pub fn process_directory(
 
             println!("Processing: {}", path.display());
 
-            let opts = TtsOptions {
-                narrator: narrator.clone(),
-                emotion: emotion.clone(),
+            let tts_opts = TtsOptions {
+                narrator: opts.narrator.clone(),
+                emotion: opts.emotion.clone(),
                 output: output_path.to_string_lossy().to_string(),
-                speed,
-                pitch,
+                speed: opts.speed,
+                pitch: opts.pitch,
             };
 
             // Generate speech
-            let tts_result = if use_platform_tts {
+            let tts_result = if opts.use_platform_tts {
                 let platform_tts = PlatformTts::new();
                 platform_tts.generate_speech(&text, &output_path.to_string_lossy())
             } else {
                 match VoicepeakTts::new() {
-                    Ok(voicepeak) => voicepeak.generate_speech(&text, &opts),
+                    Ok(voicepeak) => voicepeak.generate_speech(&text, &tts_opts),
                     Err(_) => {
                         eprintln!("VOICEPEAK not found, falling back to platform TTS");
                         let platform_tts = PlatformTts::new();
@@ -138,7 +135,7 @@ pub fn process_directory(
             }
 
             // Play audio if not in silent mode
-            if !silent {
+            if !opts.silent {
                 let player = AudioPlayer::new();
                 if let Err(e) = player.play(&output_path.to_string_lossy()) {
                     eprintln!("Error playing {}: {}", output_path.display(), e);

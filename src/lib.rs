@@ -5,3 +5,4 @@ pub mod audio;
 pub mod processor;
 
 pub use error::{Error, Result};
+pub use processor::ProcessOptions;

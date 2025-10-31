@@ -1,6 +1,6 @@
 use clap::Parser;
 use voicespeak::cli::Args;
-use voicespeak::processor::{process_directory, process_text};
+use voicespeak::processor::{process_directory, process_text, ProcessOptions};
 
 fn main() {
     let args = Args::parse();
@@ -11,29 +11,22 @@ fn main() {
         std::process::exit(1);
     }
 
+    // Create process options
+    let opts = ProcessOptions {
+        narrator: args.narrator,
+        emotion: args.emotion,
+        output: args.output,
+        speed: args.speed,
+        pitch: args.pitch,
+        silent: args.silent,
+        use_platform_tts: args.platform_tts,
+    };
+
     // Process based on mode
     let result = if let Some(ref dir) = args.directory {
-        process_directory(
-            dir,
-            args.narrator,
-            args.emotion,
-            args.output,
-            args.speed,
-            args.pitch,
-            args.silent,
-            args.platform_tts,
-        )
+        process_directory(dir, &opts)
     } else if let Some(ref text) = args.text {
-        process_text(
-            text,
-            args.narrator,
-            args.emotion,
-            args.output,
-            args.speed,
-            args.pitch,
-            args.silent,
-            args.platform_tts,
-        )
+        process_text(text, &opts)
     } else {
         eprintln!("Error: Either TEXT or --dir must be provided");
         std::process::exit(1);

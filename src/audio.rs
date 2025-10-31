@@ -6,6 +6,12 @@ use std::io::BufReader;
 /// Audio player using rodio
 pub struct AudioPlayer;
 
+impl Default for AudioPlayer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl AudioPlayer {
     pub fn new() -> Self {
         Self
@@ -18,7 +24,7 @@ impl AudioPlayer {
 
         // Load the audio file
         let file = File::open(wav_path)
-            .map_err(|e| Error::IoError(e))?;
+            .map_err(Error::IoError)?;
         let source = Decoder::new(BufReader::new(file))
             .map_err(|e| Error::RodioError(format!("Failed to decode audio: {}", e)))?;
 
